@@ -20,6 +20,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   exe:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
@@ -45,8 +46,8 @@ jobs:
           name: GamepadBridge-apk
           path: artifacts
       - name: Publish Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: artifacts/app-debug.apk
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh release create "${GITHUB_REF_NAME}" artifacts/app-debug.apk --title "GamepadBridge ${GITHUB_REF_NAME}" --generate-notes || gh release upload "${GITHUB_REF_NAME}" artifacts/app-debug.apk --clobber
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
